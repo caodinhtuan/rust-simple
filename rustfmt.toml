@@ -1,0 +1,6 @@
+edition = "2024"
+max_width = 80
+fn_call_width = 60
+attr_fn_like_width = 60
+chain_width = 60
+use_small_heuristics = "Max"

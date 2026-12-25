@@ -1,0 +1,16 @@
+Hello, Rust!
+Welcome to learning file operations.
+
+I'm nobody! Who are you?
+Are you nobody, too?
+Then there's a pair of us - don't tell!
+They'd banish us, you know.
+
+How dreary to be somebody!
+How public, like a frog
+To tell your name the livelong day
+To an admiring bog!
+
+
+The summary line displays at the end: Overall, our test result is FAILED. We had one test pass and one test fail.
+Now that you’ve seen what the test results look like in different scenarios, let’s look at some macros other than panic! that are useful in tests.

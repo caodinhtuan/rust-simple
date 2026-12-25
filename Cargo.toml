@@ -1,0 +1,46 @@
+[package]
+# Tên package khi build; trong câu lệnh use của Rust, dấu - được đổi thành _.
+name = "rust-simple"
+# Version của ứng dụng, không phải phiên bản compiler Rust.
+version = "0.1.0"
+publish = false
+# Chọn edition/cú pháp ngôn ngữ; Cargo vẫn dùng compiler đang cài trên máy.
+edition = "2024"
+
+[dependencies]
+# Chỉ bật runtime và async channel cần cho chương 17; không bật toàn bộ tính năng Tokio.
+tokio = { version = "1.54.2", features = ["rt", "sync"] }
+# Dùng sinh secret của game; Cargo.lock lưu phiên bản thực tế đã resolve.
+rand = "0.10.5"
+
+# Khai báo binary benchmark, chạy bằng cargo bench --bench performance.
+[[bench]]
+name = "performance"
+# Tắt harness mặc định để benches/performance.rs có fn main riêng trên stable Rust.
+harness = false
+
+
+# Code new for Apps/Catalog-api
+[workspace]
+members = [".", "apps/catalog-api", "tools/catalog-import"]
+default-members = ["."]
+exclude = ["patches/sqlx-sqlite"]
+resolver = "3"
+
+# Upstream SQLx 0.9.0 caps libsqlite3-sys below the fixed 0.39 series.
+# This minimal local patch widens only that compatibility range.
+[patch.crates-io]
+sqlx-sqlite = { path = "patches/sqlx-sqlite" }
+
+[package.metadata.sonar]
+project-key = "rust-simple"
+
+# SonarQube Cloud
+organization = ""
+
+# SonarQube Server
+host-url = "http://localhost:9002"
+
+# Cargo build output is not excluded for you
+exclusions = ["target/**"]
+

@@ -1,0 +1,97 @@
+[package]
+name = "catalog-web"
+version = "0.1.0"
+edition = "2024"
+publish = false
+build = "build.rs"
+
+[[bench]]
+name = "performance"
+harness = false
+
+[dependencies]
+leptos = { version = "0.8.20", features = ["csr"] }
+leptos_router = "0.8"
+lucide-leptos = {
+    version = "3.58.0",
+    default-features = false,
+    features = [
+        "account",
+        "arrows",
+        "buildings",
+        "development",
+        "design",
+        "devices",
+        "files",
+        "home",
+        "navigation",
+        "notifications",
+        "people",
+        "shopping",
+        "social",
+        "text",
+        "weather",
+    ],
+}
+gloo-net = { version = "0.7", features = ["http", "json"] }
+js-sys = "0.3"
+fluent-bundle = "0.16"
+futures-util = "0.3"
+unic-langid = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = [
+    "AbortController",
+    "AbortSignal",
+    "console",
+    "Crypto",
+    "Document",
+    "DomRect",
+    "DomRectList",
+    "Element",
+    "FocusEvent",
+    "HtmlDialogElement",
+    "HtmlElement",
+    "NodeList",
+    "KeyboardEvent",
+    "Location",
+    "Performance",
+    "PointerEvent",
+    "RequestCache",
+    "Storage",
+    "SubmitEvent",
+    "Window"
+] }
+
+[build-dependencies]
+dotenvy = "0.15"
+
+[features]
+default = ["lab"]
+lab = []
+gherkin-tests = []
+
+[dev-dependencies]
+cucumber = "0.23"
+fantoccini = { version = "0.22", default-features = false, features = ["rustls-tls"] }
+tokio = { version = "1", features = ["macros", "process", "rt-multi-thread", "time"] }
+
+[[test]]
+name = "catalog_web"
+harness = false
+required-features = ["gherkin-tests"]
+
+[profile.dev]
+# Smaller WASM and less work for rustc/wasm-bindgen during local iteration.
+# Incremental compilation and unoptimized code use Cargo's dev defaults.
+debug = 0
+
+[profile.release]
+# Local release measurements and browser acceptance: docs/web.md#optimization.
+codegen-units = 1 # Allows LLVM to perform better optimization.
+lto = true # Enables link-time-optimizations.
+opt-level = "z" # Prioritizes small binary size. Use `3` if you prefer speed.
+panic = "abort" # Higher performance by disabling panic handlers.
+strip = true # Ensures debug symbols are removed.
+[workspace]

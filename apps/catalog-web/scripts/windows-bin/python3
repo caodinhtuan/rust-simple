@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Windows Python installs commonly provide `python.exe`, not `python3.exe`.
+# Preserve the standard script interface while forwarding every argument as-is.
+exec python "$@"

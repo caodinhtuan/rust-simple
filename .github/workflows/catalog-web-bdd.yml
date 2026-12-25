@@ -1,0 +1,172 @@
+name: Catalog Web browser behaviors
+on:
+  # Run both variants on matching push/PR changes or a manual dispatch.
+  pull_request:
+    paths: [ "apps/catalog-web/**", "apps/catalog-api/**", "src/**", "Cargo.*", ".github/workflows/catalog-web-bdd.yml" ]
+  push:
+    branches: [ main ]
+    paths: [ "apps/catalog-web/**", "apps/catalog-api/**", "src/**", "Cargo.*", ".github/workflows/catalog-web-bdd.yml" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Select related browser features
+    runs-on: ubuntu-latest
+    outputs:
+      features: ${{ steps.select.outputs.features }}
+      feature_glob: ${{ steps.select.outputs.feature_glob }}
+      has_features: ${{ steps.select.outputs.has_features }}
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - id: select
+        name: Map changed files to Cucumber features
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          HEAD_SHA=$(git rev-parse HEAD)
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            python3 apps/catalog-web/scripts/changed-bdd-features.py --all > /tmp/selected-features
+          elif [ -z "$BASE_SHA" ] || [[ "$BASE_SHA" =~ ^0+$ ]]; then
+            python3 apps/catalog-web/scripts/changed-bdd-features.py --all > /tmp/selected-features
+          else
+            git diff --name-only "$BASE_SHA...$HEAD_SHA" | \
+              python3 apps/catalog-web/scripts/changed-bdd-features.py > /tmp/selected-features
+          fi
+          FEATURES=$(sed -n '1p' /tmp/selected-features)
+          FEATURE_NAMES=$(sed -n '2p' /tmp/selected-features)
+          if [ -z "$FEATURE_NAMES" ]; then
+            echo 'No related browser features; browser jobs will be skipped.'
+            echo 'features=[]' >> "$GITHUB_OUTPUT"
+            echo 'feature_glob=' >> "$GITHUB_OUTPUT"
+            echo 'has_features=false' >> "$GITHUB_OUTPUT"
+            echo 'matrix={"include":[{"variant":"lab","api":"v1"},{"variant":"lab","api":"v2"},{"variant":"admin","api":"v1"},{"variant":"admin","api":"v2"}]}' >> "$GITHUB_OUTPUT"
+          else
+            echo "Selected Cucumber features: $FEATURE_NAMES"
+            echo "features=$FEATURES" >> "$GITHUB_OUTPUT"
+            if [[ "$FEATURE_NAMES" == *,* ]]; then
+              FEATURE_GLOB="tests/features/{$FEATURE_NAMES}.feature"
+            else
+              FEATURE_GLOB="tests/features/$FEATURE_NAMES.feature"
+            fi
+            echo "feature_glob=$FEATURE_GLOB" >> "$GITHUB_OUTPUT"
+            echo 'has_features=true' >> "$GITHUB_OUTPUT"
+            MATRIX='{"include":[{"variant":"lab","api":"v1"},{"variant":"lab","api":"v2"},{"variant":"admin","api":"v1"},{"variant":"admin","api":"v2"}]}'
+            if [[ ",$FEATURE_NAMES," == *,products,* ]]; then
+              MATRIX='{"include":[{"variant":"lab","api":"v1"},{"variant":"lab","api":"v2"},{"variant":"admin","api":"v1"},{"variant":"admin","api":"v2"},{"variant":"admin","api":"v1,v2"}]}'
+            fi
+            echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          fi
+
+  browser:
+    name: Browser (${{ matrix.variant }}, ${{ matrix.api }})
+    needs: changes
+    if: needs.changes.outputs.has_features == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJSON(needs.changes.outputs.matrix) }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: catalog_test
+          POSTGRES_PASSWORD: catalog_test
+          POSTGRES_DB: catalog_test
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U catalog_test -d catalog_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CATALOG_V2_TEST_DATABASE_URL: postgresql://catalog_test:catalog_test@127.0.0.1:5432/catalog_test
+      CATALOG_BDD_API_VERSIONS: ${{ matrix.api }}
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - name: Use available runner CPUs for Cargo builds
+        run: echo "CARGO_BUILD_JOBS=$(nproc)" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          key: catalog-web-${{ matrix.variant }}-${{ matrix.api }}
+          workspaces: |
+            . -> target
+            apps/catalog-web -> target
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/catalog-web/package-lock.json
+      - uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4
+        id: chrome
+        with:
+          chrome-version: stable
+          install-chromedriver: true
+          install-dependencies: true
+      - run: npm ci --ignore-scripts --prefix apps/catalog-web
+      - name: Unit-test Catalog Web scripts
+        run: |
+          npm test --prefix apps/catalog-web
+          python3 -m unittest discover -s apps/catalog-web/tests/python -v
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        id: trunk-cache
+        with:
+          path: ~/.cargo/bin/trunk
+          key: trunk-${{ runner.os }}-${{ runner.arch }}-0.22.1
+      - name: Install Trunk
+        if: steps.trunk-cache.outputs.cache-hit != 'true'
+        run: cargo install --locked trunk --version 0.22.1
+      - name: Unit tests
+        if: matrix.variant == 'admin' && matrix.api == 'v2'
+        run: cargo test --locked --manifest-path apps/catalog-web/Cargo.toml
+      - name: Dual backend unit and disposable PostgreSQL tests
+        if: matrix.variant == 'admin' && matrix.api == 'v1,v2'
+        run: |
+          cargo test --locked -p catalog-api
+          cargo test --locked -p catalog-api --test dual_routing --test api_contract_v2 --test v2_api -- --ignored
+      - name: Isolated API and browser scenarios
+        env:
+          CHROME_BINARY: ${{ steps.chrome.outputs.chrome-path }}
+          CHROMEDRIVER_BIN: ${{ steps.chrome.outputs.chromedriver-path }}
+          # Ephemeral hosted Linux runner: Chrome's sandbox may be unavailable.
+          # Local runs retain sandboxing unless explicitly opted out.
+          CATALOG_BDD_NO_SANDBOX: "1"
+          CATALOG_BDD_VARIANT: ${{ matrix.variant }}
+          CATALOG_BDD_RELEASE: ${{ matrix.variant == 'admin' && '1' || '0' }}
+          CATALOG_BDD_ARTIFACT_DIR: ${{ runner.temp }}/catalog-bdd-artifacts
+          CATALOG_BDD_LOG_ROOT: ${{ runner.temp }}/catalog-bdd
+        run: |
+          if [ "${{ matrix.api }}" = "v1,v2" ]; then
+            CATALOG_BDD_API_VERSION=v1 bash apps/catalog-web/scripts/test-browser.sh --input tests/features/products.feature
+            CATALOG_BDD_API_VERSION=v2 bash apps/catalog-web/scripts/test-browser.sh --input tests/features/products.feature
+          else
+            bash apps/catalog-web/scripts/test-browser.sh --input '${{ needs.changes.outputs.feature_glob }}'
+          fi
+      - name: Upload browser artifacts and service logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: catalog-web-bdd-${{ matrix.variant }}-${{ matrix.api }}
+          path: |
+            ${{ runner.temp }}/catalog-bdd-artifacts/
+            ${{ runner.temp }}/catalog-bdd/
+            /tmp/catalog-web-bdd.*/**/*.log
+            /tmp/catalog-web-bdd.*/*.log
+            ${{ runner.temp }}/catalog-web-bdd.*/**/*.log
+            ${{ runner.temp }}/catalog-web-bdd.*/*.log
+          if-no-files-found: ignore

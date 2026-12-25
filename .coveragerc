@@ -1,0 +1,18 @@
+[run]
+branch = True
+relative_files = True
+source =
+    apps/catalog-web/scripts
+
+omit =
+    */__pycache__/*
+    */.venv/*
+    */site-packages/*
+    apps/catalog-web/scripts/check-hosting.py
+    apps/catalog-web/scripts/compare-release-profiles.py
+    apps/catalog-web/scripts/measure-browser.py
+    apps/catalog-web/scripts/render_profile.py
+
+[report]
+show_missing = True
+skip_empty = True

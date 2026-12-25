@@ -1,0 +1,3 @@
+Rust is safe.
+Trust the compiler.
+Learn ownership and borrowing.

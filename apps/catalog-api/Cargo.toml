@@ -1,0 +1,130 @@
+[package]
+name = "catalog-api"
+version = "0.1.0"
+edition = "2024"
+publish = false
+default-run = "catalog-api"
+autobins = false
+autotests = false
+
+[features]
+default = ["sqlite", "postgres", "lab"]
+lab = []
+sqlite = ["sqlx/sqlite"]
+postgres = ["sqlx/postgres"]
+
+[[bin]]
+name = "catalog-api"
+path = "src/main.rs"
+
+[[bin]]
+name = "seed_demo"
+path = "src/bin/seed_demo.rs"
+
+[[bin]]
+name = "reset_data"
+path = "src/bin/reset_data.rs"
+
+[[bench]]
+name = "performance"
+harness = false
+required-features = ["sqlite"]
+
+[[test]]
+name = "catalog"
+path = "tests/catalog.rs"
+required-features = ["sqlite"]
+
+[[test]]
+name = "categories"
+path = "tests/categories.rs"
+required-features = ["sqlite"]
+
+[[test]]
+name = "customers"
+path = "tests/customers.rs"
+required-features = ["sqlite"]
+
+[[test]]
+name = "database"
+path = "tests/database.rs"
+required-features = ["sqlite"]
+
+[[test]]
+name = "inventory"
+path = "tests/inventory.rs"
+required-features = ["sqlite"]
+
+[[test]]
+name = "learning"
+path = "tests/learning.rs"
+required-features = ["sqlite", "lab"]
+
+[[test]]
+name = "orders"
+path = "tests/orders.rs"
+required-features = ["sqlite"]
+
+[[test]]
+name = "products"
+path = "tests/products.rs"
+required-features = ["sqlite"]
+
+[[test]]
+name = "system"
+path = "tests/system.rs"
+required-features = ["sqlite"]
+
+[[test]]
+name = "warehouses"
+path = "tests/warehouses.rs"
+required-features = ["sqlite"]
+
+[[test]]
+name = "v2_api"
+path = "tests/v2/api.rs"
+required-features = ["postgres"]
+
+[[test]]
+name = "api_contract_v1"
+path = "tests/api_contract_v1.rs"
+required-features = ["sqlite"]
+
+[[test]]
+name = "api_contract_v2"
+path = "tests/api_contract_v2.rs"
+required-features = ["postgres"]
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time", "sync", "fs", "process", "io-util"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+sqlx = { version = "0.9.0", default-features = false, features = ["runtime-tokio", "macros", "migrate"] }
+utoipa = { version = "6", features = ["axum_extras"] }
+utoipa-swagger-ui = { version = "10", features = ["axum", "vendored"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tracing-appender = "0.2"
+time = "0.3"
+tower-http = { version = "0.7.1", features = ["cors", "trace"] }
+dotenvy = "0.15"
+url = "2"
+rust-simple = { version = "0.1.0", path = "../.." }
+syn = { version = "3.0.9", features = ["full", "parsing"] }
+proc-macro2 = { version = "1", features = ["span-locations"] }
+tempfile = "3"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+
+[[test]]
+name = "dual_routing"
+path = "tests/dual_routing.rs"
+required-features = ["sqlite", "postgres"]
+
+[[test]]
+name = "runtime_bootstrap"
+path = "tests/runtime_bootstrap.rs"
+required-features = ["sqlite", "postgres"]

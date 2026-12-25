@@ -1,0 +1,20 @@
+# Trunk configuration for catalog-web.
+# Reference: https://trunkrs.dev/configuration/
+
+[build]
+# Output directory for the release bundle.
+dist = "dist"
+# Always use a public URL of "/" so static hosting works correctly.
+public_url = "/"
+
+[watch]
+# Tailwind watches its input and Rust classes; Trunk consumes the generated CSS.
+# Keep every output directory out of the watcher to avoid rebuild loops.
+ignore = ["dist", "dist-admin", "dist-dev", "dist-dev-admin", "target", "node_modules", "tailwind.input.css", "scripts", "tests"]
+
+[serve]
+# Development server binds only to localhost by default.
+addresses = ["127.0.0.1"]
+port = 8080
+# Open the browser automatically when starting `trunk serve`.
+open = false

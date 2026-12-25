@@ -1,0 +1,23 @@
+{
+  "name": "catalog-web-assets",
+  "private": true,
+  "scripts": {
+    "test": "node tests/scripts/build-source-catalog.test.mjs && node tests/scripts/release-build.test.mjs",
+    "dev": "node ./scripts/dev.mjs",
+    "dev:admin": "node ./scripts/dev.mjs --admin",
+    "source:build": "node ./scripts/build-source-catalog.mjs",
+    "source:watch": "node --watch --watch-path=../../src ./scripts/build-source-catalog.mjs",
+    "css:build": "tailwindcss -i ./tailwind.input.css -o ./tailwind.generated.css --minify",
+    "css:watch": "tailwindcss -i ./tailwind.input.css -o ./tailwind.generated.css --watch=always",
+    "build": "npm run source:build && npm run css:build && NO_COLOR=true node ./scripts/build-release.mjs",
+    "build:admin": "npm run css:build && NO_COLOR=true trunk build index-admin.html --release --no-default-features --dist dist-admin"
+  },
+  "overrides": {
+    "@parcel/watcher": "^2.6.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.3",
+    "c8": "^12.0.0",
+    "tailwindcss": "^4.3.3"
+  }
+}

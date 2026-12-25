@@ -1,0 +1,36 @@
+/data/*.db
+/data/*.db-wal
+/data/*.db-shm
+logs/*
+apps/**/logs/*
+/apps/catalog-web/target/
+/apps/catalog-web/dist/
+/apps/catalog-web/dist-dev/
+/apps/catalog-web/dist-dev-admin/
+*node_modules*
+/apps/catalog-web/tailwind.generated.css
+/apps/catalog-web/public/source/
+.env
+.env.*
+!.env.example
+!.env.v2.example
+!.env.production.example
+.idea
+.vscode
+.sonar
+# Python cache
+# Python cache directories
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+
+target*
+.scannerwork/
+/apps/catalog-web/dist-admin/

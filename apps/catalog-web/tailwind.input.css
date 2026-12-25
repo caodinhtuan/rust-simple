@@ -1,0 +1,176 @@
+@import "tailwindcss" source(none);
+
+/* Scan Rust/Leptos templates explicitly; Tailwind does not parse Rust syntax. */
+@source "./src";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Keep the app shell, header, and sidebar in the same compact/wide mode. */
+@custom-variant app-compact (@media (width < 801px));
+@custom-variant app-wide (@media (width >= 801px));
+
+@layer base {
+    th {
+        @apply uppercase;
+    }
+
+    button:not(:disabled),
+    a[href] {
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes error-page-enter {
+        from {
+            opacity: 0;
+            translate: 0 18px;
+        }
+
+        to {
+            opacity: 1;
+            translate: 0 0;
+        }
+    }
+
+    @keyframes error-page-art-enter {
+        from {
+            opacity: 0;
+            translate: 16px 0;
+        }
+
+        to {
+            opacity: 1;
+            translate: 0 0;
+        }
+    }
+
+    .error-page-enter {
+        animation: error-page-enter 480ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    }
+
+    .error-page-art {
+        animation: error-page-art-enter 620ms 100ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    }
+}
+
+/* Theme tokens let utility classes adapt to the selected color scheme. */
+:root {
+    color-scheme: light;
+    --page-bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-muted: #f7f9fc;
+    --sidebar-bg: #f9fbfd;
+    --text-primary: #1d2939;
+    --text-secondary: #536278;
+    --text-muted: #738198;
+    --border: #e1e8f0;
+    --border-soft: #edf0f4;
+    --input-bg: #ffffff;
+    --input-border: #cdd7e3;
+    --accent: #356fc0;
+    --accent-soft: #dbeafe;
+    --success-bg: var(--stock-success-bg);
+    --success-text: #147249;
+    --error-bg: var(--stock-danger-bg);
+    --error-text: #912018;
+    --stock-danger-bg: #ffe4e9;
+    --stock-danger-border: #edc4bd;
+    --stock-danger-text: #912018;
+    --stock-warning-bg: #fff1ce;
+    --stock-warning-border: #ead69e;
+    --stock-warning-text: #805700;
+    --stock-success-bg: #dcf5e7;
+    --stock-success-border: #b9ddc7;
+    --stock-success-text: #147249;
+    --order-cancelled-bg: #ede4fa;
+    --order-cancelled-border: #c8b2e4;
+    --order-cancelled-text: #68418d;
+    --order-confirmed-bg: #dceafa;
+    --order-confirmed-border: #abc6e9;
+    --order-confirmed-text: #254f85;
+    --table-header: #f7f9fc;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --page-bg: #111827;
+    --surface: #1b2637;
+    --surface-muted: #243247;
+    --sidebar-bg: #172235;
+    --text-primary: #e7edf5;
+    --text-secondary: #c0ccdc;
+    --text-muted: #9aa9bd;
+    --border: #35445a;
+    --border-soft: #2c3a4f;
+    --input-bg: #172235;
+    --input-border: #4a5a70;
+    --accent: #78aaf0;
+    --accent-soft: #284568;
+    --success-bg: var(--stock-success-bg);
+    --success-text: #8ce0b5;
+    --error-bg: var(--stock-danger-bg);
+    --error-text: #ffb4a9;
+    --stock-danger-bg: #462734;
+    --stock-danger-border: #71474e;
+    --stock-danger-text: #ffb4a9;
+    --stock-warning-bg: #40331d;
+    --stock-warning-border: #6f5c35;
+    --stock-warning-text: #f2d38b;
+    --stock-success-bg: #193d30;
+    --stock-success-border: #3d6956;
+    --stock-success-text: #9bd8b4;
+    --order-cancelled-bg: #342840;
+    --order-cancelled-border: #68517f;
+    --order-cancelled-text: #d8b9f2;
+    --order-confirmed-bg: #213954;
+    --order-confirmed-border: #476d99;
+    --order-confirmed-text: #a9ccff;
+    --table-header: #243247;
+}
+
+@theme inline {
+    --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+    --color-canvas: var(--page-bg);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-sidebar: var(--sidebar-bg);
+    --color-ink: var(--text-primary);
+    --color-secondary: var(--text-secondary);
+    --color-muted: var(--text-muted);
+    --color-line: var(--border);
+    --color-line-soft: var(--border-soft);
+    --color-input: var(--input-bg);
+    --color-input-border: var(--input-border);
+    --color-accent: var(--accent);
+    --color-accent-soft: var(--accent-soft);
+    --color-success-bg: var(--success-bg);
+    --color-success-text: var(--success-text);
+    --color-error-bg: var(--error-bg);
+    --color-error: var(--error-text);
+    --color-stock-danger-bg: var(--stock-danger-bg);
+    --color-stock-danger-border: var(--stock-danger-border);
+    --color-stock-danger-text: var(--stock-danger-text);
+    --color-stock-warning-bg: var(--stock-warning-bg);
+    --color-stock-warning-border: var(--stock-warning-border);
+    --color-stock-warning-text: var(--stock-warning-text);
+    --color-stock-success-bg: var(--stock-success-bg);
+    --color-stock-success-border: var(--stock-success-border);
+    --color-stock-success-text: var(--stock-success-text);
+    --color-order-cancelled-bg: var(--order-cancelled-bg);
+    --color-order-cancelled-border: var(--order-cancelled-border);
+    --color-order-cancelled-text: var(--order-cancelled-text);
+    --color-order-confirmed-bg: var(--order-confirmed-bg);
+    --color-order-confirmed-border: var(--order-confirmed-border);
+    --color-order-confirmed-text: var(--order-confirmed-text);
+    --color-table-header: var(--table-header);
+    --color-catalog-50: #eff6ff;
+    --color-catalog-100: #dbeafe;
+    --color-catalog-500: #356fc0;
+    --color-catalog-600: #285a9e;
+    --color-catalog-950: #14253d;
+}

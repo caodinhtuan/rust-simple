@@ -1,0 +1,13 @@
+{
+  "default": "en",
+  "locales": [
+    {
+      "id": "en",
+      "native_name": "English"
+    },
+    {
+      "id": "vi",
+      "native_name": "Tiếng Việt"
+    }
+  ]
+}

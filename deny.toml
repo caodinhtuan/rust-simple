@@ -1,0 +1,32 @@
+[advisories]
+# Keep exceptions empty; any future exception needs an advisory ID and a reason.
+ignore = []
+# Fail on unmaintained direct dependencies; report transitive findings as warnings.
+unmaintained = "workspace"
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "Zlib"
+]
+
+[licenses.private]
+ignore = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-git = []
+
+[bans]
+# Duplicate transitive versions are common in the Leptos/WebDriver graph.
+# Surface them for review without blocking unrelated changes.
+multiple-versions = "warn"
+wildcards = "deny"
+# Allow unversioned path dependencies only in packages marked publish = false.
+allow-wildcard-paths = true

@@ -1,0 +1,16 @@
+[package]
+name = "catalog-import"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Safe one-way import from a SQLite catalog snapshot into PostgreSQL"
+
+[dependencies]
+sqlx = { version = "0.9.0", default-features = false, features = ["runtime-tokio", "macros", "sqlite", "postgres", "migrate"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+futures-util = "0.3"
+url = "2"
+dotenvy = "0.15"
+
+[dev-dependencies]
+tempfile = "3"
